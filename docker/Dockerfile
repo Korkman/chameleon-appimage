@@ -88,8 +88,9 @@ RUN for feature in 'SDL major version .* SDL2' 'OS Sandboxing .* yes' 'gfxaccel 
 	# configure probes this memory address on the build host. It must not depend on it \
 	grep -x '#define NATMEM_OFFSET 0x400000000000' config.h
 RUN SOURCE_DATE_EPOCH="$(/build/source-date.sh)" make -j "$(nproc)"
-RUN [ "$SKIP_TESTS" = y ] || [ "$PLATFORM" != x86_64 ] || \
-	(cd /usr/local/src/macemu && CXX=g++ python3 -m unittest tests/test_codegen_x86.py tests/test_fatal_fault_handler.py)
+# test_arm64_jit.py compares the PowerPC JIT with the interpreter, on x86_64 too
+RUN [ "$SKIP_TESTS" = y ] || \
+	(cd /usr/local/src/macemu && CXX=g++ python3 -m unittest -v tests/test_codegen_x86.py tests/test_fatal_fault_handler.py tests/test_arm64_jit.py)
 
 COPY build/ /build/
 ARG RELEASE_UPDATE_INFO=""

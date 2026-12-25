@@ -6,7 +6,7 @@ git clone https://github.com/Korkman/chameleon-appimage.git
 cd chameleon-appimage
 ./compile
 ```
-This deletes the contents of the directory `output` and puts the new AppImage there. The comments in [compile](compile) list the options, for example to build another version of the source. `./compile aarch64` is prepared, but has not been tested.
+This deletes the contents of the directory `output` and puts the new AppImage there. The comments in [compile](compile) list the options, for example to build another version of the source. `./compile aarch64` builds for 64-bit ARM, which has not been tested yet. On a PC, that needs qemu-user with binfmt support and is slow. The workflow "Compile" builds it on an ARM computer of GitHub instead, and attaches the result to the workflow run.
 
 ## How it works
 - [docker/Dockerfile](docker/Dockerfile) compiles SDL2, libdecor and Chameleon in Ubuntu 22.04. Newer systems can run the result, older ones cannot. 22.04 is the oldest Ubuntu with the kernel headers for Chameleon's sandbox.
@@ -21,7 +21,7 @@ Two things differ from usual AppImages:
 ## Tests
 The build stops if a test fails. `SKIP_TESTS=y ./compile` leaves them out.
 - Chameleon's configuration must include the sandbox, the 3D acceleration and the JIT compiler. They would be left out silently otherwise.
-- Chameleon's own tests for the 68k JIT compiler and for crash handling run on x86_64.
+- Chameleon's own tests for the JIT compilers and for crash handling run.
 - [app-test.sh](docker/build/app-test.sh) checks the libraries and options of the finished AppImage.
 
 They do not open a window or start Mac OS, so try a new build before relying on it.

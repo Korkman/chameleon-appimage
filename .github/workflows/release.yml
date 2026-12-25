@@ -36,20 +36,13 @@ jobs:
   build:
     needs: check
     if: needs.check.outputs.build == 'true'
-    runs-on: ubuntu-latest
-    env:
-      SOURCES: ${{ needs.check.outputs.sources }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: Compile
-        run: |
-          printf '%s\n' "$SOURCES" > "$RUNNER_TEMP/sources.txt"
-          INPUTS="$RUNNER_TEMP/sources.txt" ./compile x86_64
-          mv output/Chameleon.AppImage output/Chameleon-x86_64.AppImage
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: chameleon
-          path: output/
+    strategy:
+      matrix:
+        platform: [x86_64] # aarch64 is not released yet
+    uses: ./.github/workflows/compile.yml
+    with:
+      platform: ${{ matrix.platform }}
+      sources: ${{ needs.check.outputs.sources }}
 
   # separate from the build, which runs downloaded code and must not have write access
   release:
@@ -67,18 +60,20 @@ jobs:
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: chameleon
+          pattern: chameleon-*
+          merge-multiple: true
           path: dist
 
       - name: Check the file and create checksums
         run: |
           sudo apt-get update -q && sudo apt-get install -qy zsync
           cd dist
-          file=Chameleon-x86_64.AppImage
-          readelf -p .upd_info "$file" | grep -F "|continuous|$file.zsync"
-          # for updates in place, which only download the changed parts
-          zsyncmake -u "$file" -o "$file.zsync" "$file"
-          sha256sum "$file" | tee SHA256SUMS
+          for file in Chameleon-*.AppImage; do
+            readelf -p .upd_info "$file" | grep -F "|continuous|$file.zsync"
+            # for updates in place, which only download the changed parts
+            zsyncmake -u "$file" -o "$file.zsync" "$file"
+          done
+          sha256sum Chameleon-*.AppImage | tee SHA256SUMS
           printf '%s\n' "$SOURCES" | tee sources.txt
 
       - name: Attest build provenance
