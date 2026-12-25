@@ -1,0 +1,102 @@
+#! /bin/bash
+# Builds the Chameleon AppImage in ./output, with podman.
+# usage: ./compile [ PLATFORM ]
+#
+# Platforms: x86_64 (default), aarch64 (not tested)
+#   ./compile x86_64
+# another branch, tag or full commit id of the source, or another repository with MACEMU_REPO
+#   MACEMU_REF=chameleon-1.0 ./compile
+# your own copy of the source, in docker/build/macemu
+#   MACEMU_SOURCE=local ./compile
+# build without the tests
+#   SKIP_TESTS=y ./compile
+# repeat the build of a release: use the versions listed in its sources.txt (see BUILD.md)
+#   INPUTS=sources.txt ./compile
+{
+	set -eu
+	set -o pipefail
+	
+	PLATFORM="${1:-x86_64}"
+	SKIP_TESTS="${SKIP_TESTS:-n}"
+	MACEMU_SOURCE="${MACEMU_SOURCE:-git}"
+	# versions to use instead of the latest ones, from docker/resolve-inputs.sh or the sources.txt of a release
+	INPUTS="${INPUTS:-}"
+	if [ "$INPUTS" != "" ]
+	then
+		[ -r "$INPUTS" ] || { echo "Cannot read '$INPUTS'"; exit 1; }
+		INPUTS=$(realpath "$INPUTS")
+	fi
+	input() {
+		[ "$INPUTS" = "" ] || sed -n "s/^$1=//p" "$INPUTS"
+	}
+	
+	cd "$(dirname "$(readlink -f "$0")")"
+	
+	case "$PLATFORM" in
+		"x86_64")
+			PODMAN_PLATFORM="linux/amd64"
+		;;
+		"aarch64")
+			PODMAN_PLATFORM="linux/arm64"
+		;;
+		*)
+			echo "Invalid platform: '$PLATFORM' (use x86_64 or aarch64)"
+			exit 1
+		;;
+	esac
+	BASE_IMAGE="$(input BASE_IMAGE)"
+	BASE_IMAGE="${BASE_IMAGE:-docker.io/library/ubuntu:jammy}"
+	
+	BUILDER_COMMIT="$(input BUILDER_COMMIT)"
+	if [ "$BUILDER_COMMIT" != "" ] && { [ "$BUILDER_COMMIT" != "$(git rev-parse HEAD)" ] || ! git diff --quiet HEAD -- compile docker; }
+	then
+		echo "WARNING: the result will differ, because this is not the unchanged commit $BUILDER_COMMIT of this repository"
+	fi
+	BUILDER_REPO="$(input BUILDER_REPO)"
+	BUILDER_REPO="${BUILDER_REPO:-https://github.com/Korkman/chameleon-appimage}"
+	echo "$BUILDER_REPO $(git log -1 --format="%h (%cs)")" > docker/build/version-builder
+	
+	MACEMU_REPO_INPUT="$(input MACEMU_REPO)"
+	MACEMU_REPO="${MACEMU_REPO_INPUT:-${MACEMU_REPO:-https://github.com/asvitkine/macemu}}"
+	MACEMU_REF="${MACEMU_REF:-master}"
+	MACEMU_COMMIT="$(input MACEMU_COMMIT)"
+	if [ "$MACEMU_SOURCE" = "git" ]
+	then
+		if [ "$MACEMU_COMMIT" = "" ] && [[ "$MACEMU_REF" =~ ^[0-9a-f]{40}$ ]]
+		then
+			MACEMU_COMMIT="$MACEMU_REF"
+		elif [ "$MACEMU_COMMIT" = "" ]
+		then
+			MACEMU_COMMIT=$(git ls-remote "$MACEMU_REPO" "refs/heads/$MACEMU_REF" "refs/tags/$MACEMU_REF" | head -n1 | cut -f1)
+		fi
+		[ "$MACEMU_COMMIT" != "" ] || { echo "Cannot find '$MACEMU_REF' in $MACEMU_REPO"; exit 1; }
+		echo "macemu source: $MACEMU_REPO ($MACEMU_COMMIT)"
+	fi
+	
+	mkdir -p output
+	rm -rf ./output/*
+	
+	podman build \
+		--format docker `# required for the SHELL instruction` \
+		--platform "$PODMAN_PLATFORM" \
+		--build-arg "BASE_IMAGE=$BASE_IMAGE" \
+		--build-arg "PLATFORM=$PLATFORM" \
+		--build-arg "SNAPSHOT=$(input SNAPSHOT)" \
+		--build-arg "LINUXDEPLOY_URL=$(input "LINUXDEPLOY_${PLATFORM}_URL")" \
+		--build-arg "LINUXDEPLOY_SHA256=$(input "LINUXDEPLOY_${PLATFORM}_SHA256")" \
+		--build-arg "RUNTIME_URL=$(input "RUNTIME_${PLATFORM}_URL")" \
+		--build-arg "RUNTIME_SHA256=$(input "RUNTIME_${PLATFORM}_SHA256")" \
+		--build-arg "RELEASE_UPDATE_INFO=$(input UPDATE_INFO)" \
+		--build-arg "MACEMU_SOURCE=$MACEMU_SOURCE" \
+		--build-arg "MACEMU_REPO=$MACEMU_REPO" \
+		--build-arg "MACEMU_COMMIT=$MACEMU_COMMIT" \
+		--build-arg "SKIP_TESTS=$SKIP_TESTS" \
+		--tag "chameleon-build:$PLATFORM" \
+		--output=type=local,dest=./output \
+		docker \
+		2>&1 | tee compile.log
+	
+	echo "BUILD COMPLETE"
+	ls -l output
+	exit
+}
