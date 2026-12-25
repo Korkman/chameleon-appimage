@@ -26,7 +26,7 @@ mkdir -p "$HOME" "$T/dir with \$pecial & chars"
 
 ### the program and its libraries
 program=$(readlink -f "$APP/usr/bin/Chameleon")
-libs=$(ldd "$program")
+libs=$(ldd "$program" | sed 's#/lib/\.\./lib/#/lib/#')
 result "no missing libraries" "" "$(grep 'not found' <<< "$libs" || true)"
 result "SDL is bundled" yes "$(has "$libs" "=> $APP/usr/lib/libSDL2-2.0.so.0")"
 # in the sandbox, only these directories can be read (see package.sh)
