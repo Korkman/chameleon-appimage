@@ -46,7 +46,7 @@ Replace the file with the new one, or run the new one with `--install` again. [G
 - **No FUSE:** if the AppImage does not start for this reason, run it with `--appimage-extract-and-run`.
 
 ## Reporting problems
-The emulator is unchanged, so please report problems with it to [asvitkine/macemu](https://github.com/asvitkine/macemu/issues), and problems with the AppImage [here](https://github.com/Korkman/chameleon-appimage/issues). If you are not sure, report them here. `--version` shows the exact versions.
+Please report problems with the emulator to [asvitkine/macemu](https://github.com/asvitkine/macemu/issues), and problems with the AppImage [here](https://github.com/Korkman/chameleon-appimage/issues). If you are not sure, report them here. The emulator contains [small fixes](docker/build/patches) which upstream does not have yet. `--version` shows the exact versions.
 
 ## Checking a download (optional)
 `SHA256SUMS` in the release contains the checksum. The AppImage also has a signed attestation, which shows that it was built by this repository on GitHub:
@@ -60,4 +60,4 @@ See [BUILD.md](BUILD.md).
 ## AI usage disclosure
 _Applies to this repository, which contains scripts to build the AppImage, not to Chameleon._
 
-The scripts were written by AI with human guidance and review.
+The scripts and fixes were written by AI with human guidance and review.

@@ -10,7 +10,7 @@ This deletes the contents of the directory `output` and puts the new AppImage th
 
 ## How it works
 - [docker/Dockerfile](docker/Dockerfile) compiles SDL2, libdecor and Chameleon in Ubuntu 22.04. Newer systems can run the result, older ones cannot. 22.04 is the oldest Ubuntu with the kernel headers for Chameleon's sandbox.
-- The source is the current `master` of [asvitkine/macemu](https://github.com/asvitkine/macemu), without changes.
+- The source is the current `master` of [asvitkine/macemu](https://github.com/asvitkine/macemu), with the fixes in [docker/build/patches](docker/build/patches). Each file explains its problem. If a fix no longer applies, the build stops: update it, or delete it if upstream has fixed the problem.
 - [package.sh](docker/build/package.sh) adds the libraries with linuxdeploy and packs the AppImage.
 - [AppRun.sh](docker/build/AppRun.sh) starts Chameleon and handles the options for installing.
 

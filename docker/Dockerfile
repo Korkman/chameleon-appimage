@@ -79,6 +79,12 @@ ARG PLATFORM="x86_64"
 ARG SKIP_TESTS="n"
 COPY build/source-date.sh /build/
 
+# Fixes which upstream does not have yet. The build stops if one does not apply: update it, or delete it if upstream
+# has fixed the problem
+COPY build/patches/ /build/patches/
+WORKDIR /usr/local/src/macemu
+RUN for patch in /build/patches/*.patch; do echo "$patch"; git apply --verbose "$patch" || exit 1; done
+
 WORKDIR /usr/local/src/macemu/Chameleon/src/Unix
 RUN ./autogen.sh --prefix=/usr | tee /tmp/configure.log
 # fail if a feature is missing which is silently left out otherwise

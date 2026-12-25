@@ -60,7 +60,7 @@ notes() {
 		### Built from
 		| | Version |
 		|---|---|
-		| asvitkine's macemu | [${macemu:0:8}](https://github.com/$UPSTREAM/commit/$macemu), unchanged |
+		| asvitkine's macemu | [${macemu:0:8}](https://github.com/$UPSTREAM/commit/$macemu) with [small fixes](https://github.com/$REPO/tree/$builder/docker/build/patches) |
 		| This repository | [${builder:0:7}](https://github.com/$REPO/commit/$builder) |
 		| SDL | $(value SDL_VERSION "$new") |
 	NOTES
