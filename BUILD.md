@@ -10,7 +10,7 @@ This deletes the contents of the directory `output` and puts the new AppImage th
 
 ## How it works
 - [docker/Dockerfile](docker/Dockerfile) compiles SDL2, libdecor and Chameleon in Ubuntu 22.04. Newer systems can run the result, older ones cannot. 22.04 is the oldest Ubuntu with the kernel headers for Chameleon's sandbox.
-- The source is the branch `appimage` of [Korkman/macemu-chameleon](https://github.com/Korkman/macemu-chameleon). It follows the `master` of [asvitkine/macemu](https://github.com/asvitkine/macemu) and adds small fixes, which are described there. To build asvitkine's version without them:
+- The source is the branch `appimage` of [Korkman/macemu-chameleon](https://github.com/Korkman/macemu-chameleon). It follows the `master` of [asvitkine/macemu](https://github.com/asvitkine/macemu) and adds small fixes, which are described there. The branch `appimage-release` has the newest release of Chameleon with the same fixes: `MACEMU_REF=appimage-release ./compile`. To build asvitkine's version without them:
   ```
   MACEMU_REPO=https://github.com/asvitkine/macemu MACEMU_REF=master ./compile
   ```
@@ -30,7 +30,11 @@ The build stops if a test fails. `SKIP_TESTS=y ./compile` leaves them out.
 They do not open a window or start Mac OS, so try a new build before relying on it.
 
 ## Releases
-The workflow [release.yml](.github/workflows/release.yml) checks daily whether the source or the build files of this repository have changed. If so, it builds the AppImages for both platforms and publishes them as the prerelease `continuous`. To include updated packages of Ubuntu only, start it by hand with "force".
+The workflow [release.yml](.github/workflows/release.yml) runs daily and builds the AppImages for both platforms if one of these is the case:
+1. asvitkine has published a new release of Chameleon or edited the newest one. The AppImages become a release with the same tag, for example `chameleon-1.0`, and AppImage tools update them to the next release.
+2. Otherwise, if the development version or the build files of this repository have changed. The AppImages replace those of the prerelease `continuous`.
+
+If both are the case, the development version follows in the next run. Changes in this repository do not rebuild a release. To do that, or to include updated packages of Ubuntu only, start the workflow by hand and choose "release" or "continuous".
 
 `sources.txt` in the release lists the exact versions of everything used in the build.
 

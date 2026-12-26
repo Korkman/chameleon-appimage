@@ -4,7 +4,7 @@
 
 [Chameleon](https://github.com/asvitkine/macemu/blob/master/Chameleon/README.md) by asvitkine combines the classic Macintosh emulators Basilisk II (68k Macs) and SheepShaver (PowerPC Macs) in one program, with a window to create, set up and start virtual Macs. This project packs it as an AppImage: one file that runs on most Linux desktops, with nothing to install.
 
-Chameleon is new and changes quickly, and these builds contain its newest development version. **Work on copies of your disk images.** For the separate emulators, see [macemu-appimage-builder](https://github.com/Korkman/macemu-appimage-builder).
+Chameleon is new and changes quickly. **Work on copies of your disk images.** For the separate emulators, see [macemu-appimage-builder](https://github.com/Korkman/macemu-appimage-builder).
 
 ## What you need
 - A 64-bit PC (x86_64) or 64-bit ARM computer (aarch64) running Linux with glibc 2.35 or newer. That includes Ubuntu 22.04, Debian 12 and Fedora 36, and everything newer. The ARM version has only been started in an emulator so far, not on a real ARM computer. Reports are welcome.
@@ -14,7 +14,11 @@ Chameleon is new and changes quickly, and these builds contain its newest develo
 It needs neither administrator rights nor changed system settings.
 
 ## Usage
-Download `Chameleon-x86_64.AppImage` from the [releases](https://github.com/Korkman/chameleon-appimage/releases), or `Chameleon-aarch64.AppImage` for ARM, then:
+Download `Chameleon-x86_64.AppImage`, or `Chameleon-aarch64.AppImage` for ARM, from one of these:
+- [Latest release](https://github.com/Korkman/chameleon-appimage/releases/latest): the same version as asvitkine's newest release.
+- [Continuous release](https://github.com/Korkman/chameleon-appimage/releases/tag/continuous): the newest development version, updated daily if something changed.
+
+Then:
 ```
 chmod +x Chameleon-x86_64.AppImage
 ./Chameleon-x86_64.AppImage
@@ -36,7 +40,7 @@ This opens the launcher, where you create a virtual Mac ("New VM") or add an exi
 ```
 
 ### Updating
-Replace the file with the new one, or run the new one with `--install` again. [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it in place.
+Replace the file with the new one, or run the new one with `--install` again. [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it in place, to the next release or the next development version, depending on which one you have.
 
 ## Good to know
 - **International keyboards:** if keys are mixed up, download [this keycodes file](https://raw.githubusercontent.com/Korkman/macemu-appimage-builder/main/keycodes), turn on "Use Raw Keycodes" in the settings of the virtual Mac and choose the file. It is not included, because Chameleon only finds it by its location.
