@@ -10,21 +10,27 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 REPO="${GITHUB_REPOSITORY:-Korkman/chameleon-appimage}"
 UPSTREAM="asvitkine/macemu"
+SOURCE="Korkman/macemu-chameleon"
 
 fail() { echo "::error::$*" >&2; exit 1; }
 value() { sed -n "s/^$1=//p" "$2"; }
 
 check() {
-	local commit key tmp
-	commit=$(git ls-remote "https://github.com/$UPSTREAM" refs/heads/master | cut -f1)
-	[ -n "$commit" ] || fail "$UPSTREAM has no branch master"
+	local commit upstream key tmp
+	commit=$(git ls-remote "https://github.com/$SOURCE" refs/heads/appimage | cut -f1)
+	[ -n "$commit" ] || fail "$SOURCE has no branch appimage"
+	# sync.sh in that repository writes the commit of upstream into the message
+	upstream=$(curl -fsSL --retry 5 ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
+		"https://api.github.com/repos/$SOURCE/commits/$commit" | jq -r .commit.message | sed -n 's/^Upstream: //p')
+	[ -n "$upstream" ] || fail "$commit in $SOURCE does not name the commit of upstream"
 	# everything in this repository which affects the build
 	key=$(git ls-files -s compile docker | sha256sum | cut -c1-16)
 
 	tmp=$(mktemp -d)
 	cat > "$tmp/new" <<-SOURCES
-		MACEMU_REPO=https://github.com/$UPSTREAM
+		MACEMU_REPO=https://github.com/$SOURCE
 		MACEMU_COMMIT=$commit
+		UPSTREAM_COMMIT=$upstream
 		BUILDER_REPO=https://github.com/$REPO
 		BUILDER_COMMIT=$(git rev-parse HEAD)
 		BUILD_KEY=$key
@@ -51,8 +57,9 @@ check() {
 }
 
 notes() {
-	local new="$1" old="${2:-/dev/null}" macemu macemu_old builder builder_old
+	local new="$1" old="${2:-/dev/null}" macemu macemu_old upstream upstream_old builder builder_old
 	macemu=$(value MACEMU_COMMIT "$new"); macemu_old=$(value MACEMU_COMMIT "$old")
+	upstream=$(value UPSTREAM_COMMIT "$new"); upstream_old=$(value UPSTREAM_COMMIT "$old")
 	builder=$(value BUILDER_COMMIT "$new"); builder_old=$(value BUILDER_COMMIT "$old")
 	cat <<-NOTES
 		This is an automated build of [Chameleon](https://github.com/$UPSTREAM/blob/master/Chameleon/README.md) as an AppImage for 64-bit x86 Linux. It contains the newest development version of the emulator, so work on copies of your disk images. The [README](https://github.com/$REPO#readme) explains how to use it.
@@ -60,17 +67,21 @@ notes() {
 		### Built from
 		| | Version |
 		|---|---|
-		| asvitkine's macemu | [${macemu:0:8}](https://github.com/$UPSTREAM/commit/$macemu) with [small fixes](https://github.com/$REPO/tree/$builder/docker/build/patches) |
+		| asvitkine's macemu | [${upstream:0:8}](https://github.com/$UPSTREAM/commit/$upstream) |
+		| with [small fixes](https://github.com/$SOURCE#changes) | [${macemu:0:8}](https://github.com/$SOURCE/commit/$macemu) |
 		| This repository | [${builder:0:7}](https://github.com/$REPO/commit/$builder) |
 		| SDL | $(value SDL_VERSION "$new") |
 	NOTES
 	if [ -n "$macemu_old" ]; then
 		echo
 		echo "### Changes since the previous build"
-		if [ "$macemu_old" = "$macemu" ]; then
+		if [ "$upstream_old" = "$upstream" ]; then
 			echo "- asvitkine's macemu: none"
 		else
-			echo "- [asvitkine's macemu](https://github.com/$UPSTREAM/compare/$macemu_old...$macemu)"
+			echo "- [asvitkine's macemu](https://github.com/$UPSTREAM/compare/$upstream_old...$upstream)"
+		fi
+		if [ "$macemu_old" != "$macemu" ]; then
+			echo "- [Source with our fixes](https://github.com/$SOURCE/compare/$macemu_old...$macemu)"
 		fi
 		if [ "$builder_old" = "$builder" ]; then
 			echo "- This repository: none"

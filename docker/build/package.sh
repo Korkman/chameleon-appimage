@@ -40,6 +40,8 @@ cp /usr/local/src/libdecor/LICENSE "$APPDIR/usr/share/doc/chameleon-appimage/LIC
 cp /usr/local/src/sdl/LICENSE.txt "$APPDIR/usr/share/doc/chameleon-appimage/LICENSE.SDL2"
 {
 	echo "Chameleon: $(git -C "$SRC" config --get remote.origin.url) $(git -C "$SRC" log -1 --format='%h (%cs)')"
+	# the branch appimage names the commit of asvitkine/macemu in its message
+	git -C "$SRC" log -1 --format=%B | sed -n 's/^Upstream: /based on: https:\/\/github.com\/asvitkine\/macemu /p'
 	echo "AppImage: $(cat /build/version-builder)"
 	echo "SDL $(sdl2-config --version), $(. /etc/os-release && echo "$PRETTY_NAME")"
 } > "$APPDIR/usr/share/doc/chameleon-appimage/version"

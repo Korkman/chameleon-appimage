@@ -5,7 +5,7 @@
 # Platforms: x86_64 (default), aarch64 (not tested)
 #   ./compile x86_64
 # another branch, tag or full commit id of the source, or another repository with MACEMU_REPO
-#   MACEMU_REF=chameleon-1.0 ./compile
+#   MACEMU_REPO=https://github.com/asvitkine/macemu MACEMU_REF=master ./compile
 # your own copy of the source, in docker/build/macemu
 #   MACEMU_SOURCE=local ./compile
 # build without the tests
@@ -57,8 +57,8 @@
 	echo "$BUILDER_REPO $(git log -1 --format="%h (%cs)")" > docker/build/version-builder
 	
 	MACEMU_REPO_INPUT="$(input MACEMU_REPO)"
-	MACEMU_REPO="${MACEMU_REPO_INPUT:-${MACEMU_REPO:-https://github.com/asvitkine/macemu}}"
-	MACEMU_REF="${MACEMU_REF:-master}"
+	MACEMU_REPO="${MACEMU_REPO_INPUT:-${MACEMU_REPO:-https://github.com/Korkman/macemu-chameleon}}"
+	MACEMU_REF="${MACEMU_REF:-appimage}"
 	MACEMU_COMMIT="$(input MACEMU_COMMIT)"
 	if [ "$MACEMU_SOURCE" = "git" ]
 	then
