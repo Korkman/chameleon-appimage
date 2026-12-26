@@ -7,14 +7,14 @@
 Chameleon is new and changes quickly, and these builds contain its newest development version. **Work on copies of your disk images.** For the separate emulators, see [macemu-appimage-builder](https://github.com/Korkman/macemu-appimage-builder).
 
 ## What you need
-- A 64-bit PC (x86_64) running Linux with glibc 2.35 or newer. That includes Ubuntu 22.04, Debian 12 and Fedora 36, and everything newer.
+- A 64-bit PC (x86_64) or 64-bit ARM computer (aarch64) running Linux with glibc 2.35 or newer. That includes Ubuntu 22.04, Debian 12 and Fedora 36, and everything newer. The ARM version has only been started in an emulator so far, not on a real ARM computer. Reports are welcome.
 - `zenity` or `kdialog`, which show the dialogs to choose files. Most desktops have one of them.
 - A ROM file of a Mac, and Mac OS on a CD or disk image. They are not included.
 
 It needs neither administrator rights nor changed system settings.
 
 ## Usage
-Download `Chameleon-x86_64.AppImage` from the [releases](https://github.com/Korkman/chameleon-appimage/releases), then:
+Download `Chameleon-x86_64.AppImage` from the [releases](https://github.com/Korkman/chameleon-appimage/releases), or `Chameleon-aarch64.AppImage` for ARM, then:
 ```
 chmod +x Chameleon-x86_64.AppImage
 ./Chameleon-x86_64.AppImage

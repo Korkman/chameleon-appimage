@@ -2,7 +2,7 @@
 # Builds the Chameleon AppImage in ./output, with podman.
 # usage: ./compile [ PLATFORM ]
 #
-# Platforms: x86_64 (default), aarch64 (not tested)
+# Platforms: x86_64 (default), aarch64
 #   ./compile x86_64
 # another branch, tag or full commit id of the source, or another repository with MACEMU_REPO
 #   MACEMU_REPO=https://github.com/asvitkine/macemu MACEMU_REF=master ./compile

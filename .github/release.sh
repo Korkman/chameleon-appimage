@@ -62,7 +62,7 @@ notes() {
 	upstream=$(value UPSTREAM_COMMIT "$new"); upstream_old=$(value UPSTREAM_COMMIT "$old")
 	builder=$(value BUILDER_COMMIT "$new"); builder_old=$(value BUILDER_COMMIT "$old")
 	cat <<-NOTES
-		This is an automated build of [Chameleon](https://github.com/$UPSTREAM/blob/master/Chameleon/README.md) as an AppImage for 64-bit x86 Linux. It contains the newest development version of the emulator, so work on copies of your disk images. The [README](https://github.com/$REPO#readme) explains how to use it.
+		This is an automated build of [Chameleon](https://github.com/$UPSTREAM/blob/master/Chameleon/README.md) as an AppImage for Linux, on 64-bit PCs (x86_64) and 64-bit ARM computers (aarch64, not tested on a real ARM computer yet). It contains the newest development version of the emulator, so work on copies of your disk images. The [README](https://github.com/$REPO#readme) explains how to use it.
 
 		### Built from
 		| | Version |
@@ -92,11 +92,11 @@ notes() {
 	cat <<-NOTES
 
 		### Checking a download
-		\`SHA256SUMS\` contains the checksum. The AppImage and \`sources.txt\`, which lists the exact versions of everything used in the build, also have a signed attestation, which shows that they were built by this repository on GitHub. Check them with the [GitHub CLI](https://cli.github.com/):
+		\`SHA256SUMS\` contains the checksum. The AppImages and \`sources.txt\`, which lists the exact versions of everything used in the build, also have a signed attestation, which shows that they were built by this repository on GitHub. Check them with the [GitHub CLI](https://cli.github.com/):
 		\`\`\`
 		gh attestation verify Chameleon-x86_64.AppImage -R $REPO
 		\`\`\`
-		[Repeating the build](https://github.com/$REPO/blob/$builder/BUILD.md#repeating-the-build-of-a-release) with \`sources.txt\` is meant to result in the same file.
+		[Repeating the build](https://github.com/$REPO/blob/$builder/BUILD.md#repeating-the-build-of-a-release) with \`sources.txt\` is meant to result in the same files.
 	NOTES
 }
 

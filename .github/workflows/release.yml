@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the AppImage and publishes it as the release "continuous".
+# Builds the AppImages for all platforms and publishes them as the release "continuous".
 # Only builds if the source or this repository's build files changed since the last release.
 
 on:
@@ -38,7 +38,7 @@ jobs:
     if: needs.check.outputs.build == 'true'
     strategy:
       matrix:
-        platform: [x86_64] # aarch64 is not released yet
+        platform: [x86_64, aarch64]
     uses: ./.github/workflows/compile.yml
     with:
       platform: ${{ matrix.platform }}
@@ -64,10 +64,11 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - name: Check the file and create checksums
+      - name: Check the files and create checksums
         run: |
           sudo apt-get update -q && sudo apt-get install -qy zsync
           cd dist
+          ls Chameleon-x86_64.AppImage Chameleon-aarch64.AppImage
           for file in Chameleon-*.AppImage; do
             readelf -p .upd_info "$file" | grep -F "|continuous|$file.zsync"
             # for updates in place, which only download the changed parts

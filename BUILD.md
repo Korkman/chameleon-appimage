@@ -6,7 +6,7 @@ git clone https://github.com/Korkman/chameleon-appimage.git
 cd chameleon-appimage
 ./compile
 ```
-This deletes the contents of the directory `output` and puts the new AppImage there. The comments in [compile](compile) list the options, for example to build another version of the source. `./compile aarch64` builds for 64-bit ARM, which has not been tested yet. On a PC, that needs qemu-user with binfmt support and is slow. The workflow "Compile" builds it on an ARM computer of GitHub instead, and attaches the result to the workflow run.
+This deletes the contents of the directory `output` and puts the new AppImage there. The comments in [compile](compile) list the options, for example to build another version of the source. `./compile aarch64` builds for 64-bit ARM. On a PC, that needs qemu-user with binfmt support and is slow. Depending on the binfmt settings, qemu does not recognize AppImages as ARM programs, and the build stops when it runs linuxdeploy. The workflow "Compile" builds it on an ARM computer of GitHub instead, and attaches the result to the workflow run.
 
 ## How it works
 - [docker/Dockerfile](docker/Dockerfile) compiles SDL2, libdecor and Chameleon in Ubuntu 22.04. Newer systems can run the result, older ones cannot. 22.04 is the oldest Ubuntu with the kernel headers for Chameleon's sandbox.
@@ -24,13 +24,13 @@ Two things differ from usual AppImages:
 ## Tests
 The build stops if a test fails. `SKIP_TESTS=y ./compile` leaves them out.
 - Chameleon's configuration must include the sandbox, the 3D acceleration and the JIT compiler. They would be left out silently otherwise.
-- Chameleon's own tests for the JIT compilers and for crash handling run.
+- Chameleon's own tests for the JIT compilers and for crash handling run. The test of the x86 code generator is left out on ARM.
 - [app-test.sh](docker/build/app-test.sh) checks the libraries and options of the finished AppImage.
 
 They do not open a window or start Mac OS, so try a new build before relying on it.
 
 ## Releases
-The workflow [release.yml](.github/workflows/release.yml) checks daily whether the source or the build files of this repository have changed. If so, it builds the AppImage and publishes it as the prerelease `continuous`. To include updated packages of Ubuntu only, start it by hand with "force".
+The workflow [release.yml](.github/workflows/release.yml) checks daily whether the source or the build files of this repository have changed. If so, it builds the AppImages for both platforms and publishes them as the prerelease `continuous`. To include updated packages of Ubuntu only, start it by hand with "force".
 
 `sources.txt` in the release lists the exact versions of everything used in the build.
 
@@ -38,7 +38,7 @@ The workflow [release.yml](.github/workflows/release.yml) checks daily whether t
 Download `sources.txt` from the release, then:
 ```
 git checkout $(sed -n 's/^BUILDER_COMMIT=//p' sources.txt)
-INPUTS=sources.txt ./compile
+INPUTS=sources.txt ./compile x86_64 # or aarch64
 sha256sum output/Chameleon.AppImage
 ```
 The checksum should be the one in `SHA256SUMS`.
